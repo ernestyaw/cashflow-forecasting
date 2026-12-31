@@ -1,0 +1,85 @@
+{
+  "setup": {
+    "data": "US Treasury Daily Treasury Statement, operating flows (no public debt)",
+    "first_day": "2022-04-18",
+    "last_day": "2026-12-29",
+    "business_days": 1177,
+    "test_from": "2025-12-31",
+    "horizon_business_days": 20,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "scores": {
+    "withdrawals": [
+      {
+        "model": "Gradient boosting",
+        "mae_bn": 6.2426,
+        "mae_sd": 0.0574,
+        "wape": 0.1851,
+        "wape_sd": 0.0017,
+        "days": 250
+      },
+      {
+        "model": "PyTorch MLP",
+        "mae_bn": 9.4344,
+        "mae_sd": 0.5936,
+        "wape": 0.2798,
+        "wape_sd": 0.0176,
+        "days": 250
+      },
+      {
+        "model": "20-day average",
+        "mae_bn": 17.8513,
+        "mae_sd": 0.0,
+        "wape": 0.5294,
+        "wape_sd": 0.0,
+        "days": 250
+      },
+      {
+        "model": "Seasonal naive",
+        "mae_bn": 20.3163,
+        "mae_sd": 0.0,
+        "wape": 0.6025,
+        "wape_sd": 0.0,
+        "days": 250
+      }
+    ],
+    "deposits": [
+      {
+        "model": "Gradient boosting",
+        "mae_bn": 4.6816,
+        "mae_sd": 0.0354,
+        "wape": 0.1782,
+        "wape_sd": 0.0013,
+        "days": 250
+      },
+      {
+        "model": "PyTorch MLP",
+        "mae_bn": 5.4179,
+        "mae_sd": 0.4862,
+        "wape": 0.2062,
+        "wape_sd": 0.0185,
+        "days": 250
+      },
+      {
+        "model": "20-day average",
+        "mae_bn": 13.7281,
+        "mae_sd": 0.0,
+        "wape": 0.5225,
+        "wape_sd": 0.0,
+        "days": 250
+      },
+      {
+        "model": "Seasonal naive",
+        "mae_bn": 16.6088,
+        "mae_sd": 0.0,
+        "wape": 0.6321,
+        "wape_sd": 0.0,
+        "days": 250
+      }
+    ]
+  }
+}

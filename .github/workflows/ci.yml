@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest -q
+      - name: Smoke run on the committed data
+        run: |
+          uv run python -c "
+          from cashflow.data import load_daily
+          from cashflow.backtest import backtest, scores
+          from cashflow.models import SeasonalNaive, GradientBoosting
+          r = backtest(load_daily()['withdrawals'], test_days=40, models=[SeasonalNaive(), GradientBoosting()])
+          s = scores(r); print(s)
+          assert s.loc['Gradient boosting', 'WAPE'] < s.loc['Seasonal naive', 'WAPE']
+          "
+        env:
+          PYTHONPATH: src

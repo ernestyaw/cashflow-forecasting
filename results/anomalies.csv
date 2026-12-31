@@ -1,0 +1,13 @@
+series,date,actual_bn,forecast_bn,z,largest_line,largest_line_bn
+withdrawals,2026-07-03,6.6,40.1,-10.3,HHS - Grants to States for Medicaid,2.2
+withdrawals,2026-05-29,11.9,37.7,-6.7,Dept of Defense (DoD) - misc,1.3
+withdrawals,2026-07-02,50.0,18.3,5.3,SSA - Benefits Payments,26.5
+withdrawals,2026-06-29,50.1,18.5,5.3,DHS - Customs & Border Protection (CBP),35.5
+withdrawals,2026-11-10,52.8,20.0,5.2,SSA - Benefits Payments,33.3
+withdrawals,2026-12-29,17.3,40.8,-5.0,Dept of Defense (DoD) - misc,3.4
+withdrawals,2026-02-23,41.3,18.0,4.4,Taxes - Individual Tax Refunds (EFT),27.1
+withdrawals,2026-01-30,116.7,56.4,3.8,HHS - Federal Supple Med Insr Trust Fund,29.3
+withdrawals,2026-07-31,152.8,75.5,3.7,Interest on Treasury Securities,30.7
+deposits,2026-07-23,25.9,6.8,6.3,"DHS - Customs Duties, Taxes, and Fees",17.4
+deposits,2026-12-29,12.9,26.8,-3.8,Taxes - Withheld Individual/FICA,5.9
+deposits,2026-08-18,8.4,17.4,-3.7,Taxes - Withheld Individual/FICA,4.1
