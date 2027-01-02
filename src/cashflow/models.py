@@ -1,4 +1,6 @@
 """Forecasting models. Each one fits on feature rows and predicts log-flows."""
+# lightgbm must be imported before torch on macOS: both ship an OpenMP runtime, and loading torch's first crashes.
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import torch
@@ -44,6 +46,37 @@ class GradientBoosting:
 
     def predict(self, X):
         return self.m.predict(X[FEATURES])
+
+
+class LightGBM:
+    """LightGBM with settings close to the scikit-learn model, so the comparison is about the library."""
+    name = "LightGBM"
+
+    def __init__(self, seed: int = 0):
+        self.m = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.03, num_leaves=15,
+                                   min_child_samples=20, reg_lambda=1.0, subsample=0.9,
+                                   subsample_freq=1, colsample_bytree=0.9, random_state=seed,
+                                   verbose=-1)
+
+    def fit(self, X, y):
+        self.m.fit(X[FEATURES], y)
+        return self
+
+    def predict(self, X):
+        return self.m.predict(X[FEATURES])
+
+
+class LightGBMDetrended(LightGBM):
+    """Learns log(flow) - log(20-day level), i.e. the calendar effect rather than the level itself.
+    Trees cannot extrapolate: when flows grow beyond the training range, predicting the gap avoids the ceiling."""
+    name = "LightGBM (detrended)"
+
+    def fit(self, X, y):
+        self.m.fit(X[FEATURES], y - X["level_20"].to_numpy())
+        return self
+
+    def predict(self, X):
+        return self.m.predict(X[FEATURES]) + X["level_20"].to_numpy()
 
 
 class MLP:

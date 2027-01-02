@@ -1,0 +1,158 @@
+{
+  "withdrawals": {
+    "scores": [
+      {
+        "model": "Gradient boosting",
+        "wape": 0.1851,
+        "wape_sd": 0.0017,
+        "mae_bn": 6.2426
+      },
+      {
+        "model": "LightGBM",
+        "wape": 0.18,
+        "wape_sd": 0.0014,
+        "mae_bn": 6.0708
+      },
+      {
+        "model": "LightGBM (detrended)",
+        "wape": 0.1765,
+        "wape_sd": 0.0014,
+        "mae_bn": 5.9507
+      }
+    ],
+    "shap_top": {
+      "Social Security, Wednesday": 0.1902,
+      "business day of month": 0.0853,
+      "day of month": 0.0668,
+      "business days to month end": 0.065,
+      "on or after the 15th": 0.057,
+      "Social Security, 3rd": 0.0523
+    },
+    "shap_rank_of_level_features": {
+      "level_20": 14,
+      "level_60": 10
+    },
+    "drift_top": [
+      {
+        "feature": "level_60",
+        "psi": 5.4836,
+        "ks_pvalue": 0.0,
+        "train_mean": 10.0615,
+        "test_mean": 10.1749
+      },
+      {
+        "feature": "level_20",
+        "psi": 4.9882,
+        "ks_pvalue": 0.0,
+        "train_mean": 10.0619,
+        "test_mean": 10.1828
+      },
+      {
+        "feature": "same_pos_1m",
+        "psi": 0.1834,
+        "ks_pvalue": 0.0,
+        "train_mean": 10.0557,
+        "test_mean": 10.178
+      },
+      {
+        "feature": "same_pos_12m",
+        "psi": 0.08,
+        "ks_pvalue": 0.027,
+        "train_mean": 10.0541,
+        "test_mean": 10.0945
+      },
+      {
+        "feature": "month",
+        "psi": 0.0225,
+        "ks_pvalue": 0.1407,
+        "train_mean": 6.9173,
+        "test_mean": 6.508
+      }
+    ],
+    "target_psi": 0.186,
+    "test_rows_above_training_max": {
+      "level_20": 0.08,
+      "level_60": 0.28
+    },
+    "lightgbm_wape_first_half_of_test": 0.1837,
+    "lightgbm_wape_second_half_of_test": 0.177
+  },
+  "deposits": {
+    "scores": [
+      {
+        "model": "Gradient boosting",
+        "wape": 0.1782,
+        "wape_sd": 0.0013,
+        "mae_bn": 4.6816
+      },
+      {
+        "model": "LightGBM",
+        "wape": 0.1793,
+        "wape_sd": 0.0002,
+        "mae_bn": 4.7099
+      },
+      {
+        "model": "LightGBM (detrended)",
+        "wape": 0.1806,
+        "wape_sd": 0.0018,
+        "mae_bn": 4.7452
+      }
+    ],
+    "shap_top": {
+      "day of week": 0.2454,
+      "same day last year": 0.1081,
+      "month": 0.098,
+      "business day of month": 0.0776,
+      "day of month": 0.0643,
+      "first day after a holiday": 0.0359
+    },
+    "shap_rank_of_level_features": {
+      "level_20": 13,
+      "level_60": 10
+    },
+    "drift_top": [
+      {
+        "feature": "level_60",
+        "psi": 4.1833,
+        "ks_pvalue": 0.0,
+        "train_mean": 9.812,
+        "test_mean": 9.9553
+      },
+      {
+        "feature": "level_20",
+        "psi": 2.541,
+        "ks_pvalue": 0.0,
+        "train_mean": 9.8115,
+        "test_mean": 9.9525
+      },
+      {
+        "feature": "same_pos_1m",
+        "psi": 0.1271,
+        "ks_pvalue": 0.0151,
+        "train_mean": 9.8314,
+        "test_mean": 9.9596
+      },
+      {
+        "feature": "same_pos_12m",
+        "psi": 0.1086,
+        "ks_pvalue": 0.0078,
+        "train_mean": 9.8087,
+        "test_mean": 9.9306
+      },
+      {
+        "feature": "month",
+        "psi": 0.0225,
+        "ks_pvalue": 0.1407,
+        "train_mean": 6.9173,
+        "test_mean": 6.508
+      }
+    ],
+    "target_psi": 0.1483,
+    "test_rows_above_training_max": {
+      "level_20": 0.0,
+      "level_60": 0.08
+    },
+    "lightgbm_wape_first_half_of_test": 0.1699,
+    "lightgbm_wape_second_half_of_test": 0.1815
+  }
+}

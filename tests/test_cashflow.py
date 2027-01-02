@@ -7,8 +7,15 @@ from pandas.tseries.offsets import CustomBusinessDay
 from cashflow.anomalies import robust_z
 from cashflow.backtest import backtest, wape
 from cashflow.data import build_daily
+from cashflow.drift import psi
 from cashflow.features import calendar, make_rows
-from cashflow.models import GradientBoosting, MovingAverage, SeasonalNaive
+from cashflow.models import (
+    GradientBoosting,
+    LightGBM,
+    LightGBMDetrended,
+    MovingAverage,
+    SeasonalNaive,
+)
 
 BD = CustomBusinessDay(calendar=USFederalHolidayCalendar())
 
@@ -94,3 +101,24 @@ def test_build_daily_drops_subtotals_and_debt():
     d = build_daily(raw)
     assert d.loc["2024-01-02", "deposits"] == 105  # 605 total - 500 debt
     assert d.loc["2024-01-02", "detail_deposits"] == 605  # subtotal not double counted
+
+
+def test_psi_is_zero_for_same_data_and_large_for_a_shift():
+    rng = np.random.default_rng(0)
+    a = rng.normal(0, 1, 5000)
+    assert psi(a, rng.normal(0, 1, 5000)) < 0.02
+    assert psi(a, rng.normal(1.5, 1, 5000)) > 0.25
+    flags = np.array([0] * 900 + [1] * 100)
+    assert psi(flags, flags) < 0.01  # works on 0/1 flags too
+
+
+def test_lightgbm_beats_baseline_and_detrended_follows_a_new_level():
+    s = synthetic()
+    r = backtest(s, test_days=60, models=[SeasonalNaive(), LightGBM(), LightGBMDetrended()])
+    w = {m: wape(d.actual.to_numpy(), d.forecast.to_numpy()) for m, d in r.groupby("model")}
+    assert w["LightGBM"] < w["Seasonal naive"]
+    # Flows grow steadily past the training range: trees cannot extrapolate, the detrended model can.
+    grown = s * np.exp(np.linspace(0, 1.0, len(s)))
+    r = backtest(grown, test_days=60, models=[LightGBM(), LightGBMDetrended()])
+    w = {m: wape(d.actual.to_numpy(), d.forecast.to_numpy()) for m, d in r.groupby("model")}
+    assert w["LightGBM (detrended)"] < w["LightGBM"]

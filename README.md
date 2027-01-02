@@ -48,6 +48,48 @@ The last row shows a real limit. 3 July 2026 was a federal holiday (Independence
 paid on the 2nd. The Treasury still published a statement on the 3rd, so the model treated it as a normal business
 day and expected the payment then.
 
+## LightGBM, SHAP, drift and MLflow
+
+A second study on the same rolling backtest ([`scripts/ml_extras.py`](scripts/ml_extras.py)), mean ± standard deviation
+over 3 seeds:
+
+| Model | Withdrawals WAPE | Deposits WAPE |
+|---|---|---|
+| Gradient boosting (scikit-learn) | 18.5% ± 0.2 | **17.8% ± 0.1** |
+| LightGBM | 18.0% ± 0.1 | 17.9% ± 0.0 |
+| **LightGBM, detrended** | **17.7% ± 0.1** | 18.1% ± 0.2 |
+
+**LightGBM vs scikit-learn.** With the same settings, the two libraries are within half a point of each other. The
+library is not what drives accuracy here, the features are.
+
+**What the model relies on (SHAP).** Withdrawals are driven first by the Social Security Wednesdays, then by the
+position in the month. Deposits are driven by the day of the week and the same day last year. The explanation matches
+how the Treasury calendar works, which is a good sign that the model learned real patterns.
+
+![SHAP](results/shap_importance.png)
+
+**Drift.** Comparing the inputs of the training period with those of the test year (Population Stability Index):
+
+- The calendar features are stable (PSI close to 0), as they should be.
+- The recent-level features shifted a lot (PSI around 5, where 0.25 already counts as a large shift), because flows
+  were higher in the test year. **28% of the withdrawal forecasts had a 60-day level above anything seen in
+  training.** Trees cannot extrapolate: beyond the training range they predict as if the value were the maximum seen.
+- The error did not blow up, because SHAP ranks these two features only 10th and 13th to 14th out of 17: the forecast
+  relies on the calendar, which did not drift. The error of each 20-day block moves between 11% and 26% with no
+  clear upward trend over the year.
+
+![drift](results/drift.png)
+
+**The fix it suggests.** A *detrended* LightGBM learns the gap between the flow and its 20-day level instead of the
+level itself, so it no longer needs to extrapolate. It improves withdrawals from 18.0% to 17.7% WAPE (about 2.5
+standard deviations across seeds), where out-of-range inputs were common, and does not help deposits, where they were
+rare (8%). A unit test checks the mechanism on synthetic flows that grow past the training range.
+
+**MLflow.** Every backtest run (series × model × seed) is logged with its parameters and scores, and the final
+LightGBM model of each series, trained on all the data, is registered in the model registry
+(`cashflow-withdrawals-lightgbm`, `cashflow-deposits-lightgbm`). The tracking database stays local (`mlruns/`, not
+committed); run the script to rebuild it.
+
 ## Method
 
 1. **Data** ([`scripts/download.py`](scripts/download.py), [`src/cashflow/data.py`](src/cashflow/data.py)).
@@ -72,16 +114,20 @@ day and expected the payment then.
 
 `pytest` checks that the calendar flags are right on known dates, that changing future values does not change
 any feature (no leakage), that each refit only sees past targets, that the model beats the baselines on
-synthetic calendar-driven data, and that subtotals and debt are handled correctly. GitHub Actions runs lint,
+synthetic calendar-driven data, that subtotals and debt are handled correctly, that the drift index is near zero
+for identical data and large for a shift, and that the detrended model follows flows that grow past the training
+range. GitHub Actions runs lint,
 tests and a small backtest on the committed data on every push.
 
 ## Run it
 
 ```bash
-uv sync
+uv sync                                       # on macOS, LightGBM also needs: brew install libomp
 uv run python scripts/download.py             # ~40 MB raw data, not committed
 PYTHONPATH=src uv run python -m cashflow.data  # builds data/daily_flows.csv and data/top_lines.csv
 PYTHONPATH=src uv run python scripts/run.py    # backtest, scores, anomalies, charts (~8 min on a laptop)
+PYTHONPATH=src uv run python scripts/ml_extras.py   # LightGBM, SHAP, drift, MLflow (~4 min)
+uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db   # browse runs and registered models
 uv run pytest
 ```
 

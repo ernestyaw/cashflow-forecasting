@@ -3,11 +3,14 @@ name = "cashflow-forecasting"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "lightgbm>=4.7.0",
     "matplotlib>=3.11.2",
+    "mlflow>=3.19.0",
     "numpy>=2.6.0",
     "pandas>=3.1.2",
     "requests>=2.34.2",
     "scikit-learn>=1.10.0",
+    "shap>=0.55.0",
     "torch>=2.16.0",
 ]
 
